@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ПромТех · Помощник смены</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#182a40;font:15px/1.5 "Segoe UI",sans-serif}
+header{background:#11263d;color:white}nav,main{max-width:1180px;margin:auto;padding:0 28px}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{height:68px}nav b{font-size:21px;letter-spacing:-.6px}nav i{display:inline-block;width:23px;height:20px;transform:skew(-20deg);background:repeating-linear-gradient(90deg,#48dfbd 0 6px,transparent 6px 9px);margin-right:12px;vertical-align:-2px}
+nav span{font-size:13px;color:#b9d1e4}nav span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:9px;background:#48dfbd;margin-right:8px}
+main{padding-top:36px;padding-bottom:45px}h1{font-size:clamp(28px,4vw,38px);letter-spacing:-1.3px;margin:0}p{margin:7px 0 20px;color:#52677d}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start}
+section{background:white;border:1px solid #dae2eb;border-radius:15px;padding:24px;margin-bottom:18px;box-shadow:0 3px 8px #12274104;min-width:0}
+h2{font-size:19px;margin:0 0 16px;letter-spacing:-.4px}small,.label,#path{overflow-wrap:anywhere;color:#60748b;font-size:13px}
+textarea,select{font:inherit;color:inherit;border:1px solid #c9d5e0;border-radius:9px;background:#fcfdff;padding:12px;width:100%}textarea{resize:vertical;min-height:145px;margin:12px 0;font-size:16px;line-height:1.6}
+button,a{display:inline-block;font:600 14px "Segoe UI";color:white;background:#096c60;border:0;border-radius:9px;padding:13px 20px;cursor:pointer;text-decoration:none}
+button:hover,a:hover{filter:brightness(.91)}button:disabled{opacity:.5;cursor:wait}a,.alt{background:#e8eff6;color:#22405c;margin:4px 5px 4px 0}
+#flag{font-size:12px;font-weight:600;background:#def6ee;color:#08645a;padding:5px 11px;border-radius:25px}
+#progress{height:5px;background:#e7edf3;margin:18px 0;border-radius:5px;overflow:hidden}#bar{height:100%;background:#0fa88e;transition:width .25s;width:0}
+details{border-top:1px solid #e6ecf2;padding:11px 0}summary{cursor:pointer;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+pre,#answer{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 "Segoe UI";margin:10px 0}
+pre{background:#f3f6fa;padding:12px;border-radius:8px}#approval{border:1px solid #dfa85c;background:#fffcf4}
+#warning{background:#fff0ce;color:#874908;padding:12px;border-radius:8px;margin-bottom:12px}
+#guide{padding:10px 0;color:#62768b}#guide div{display:flex;align-items:center;gap:13px;margin:15px 0}
+#guide b{display:grid;place-items:center;background:#edf3f7;border-radius:50%;width:30px;height:30px;color:#30516c}
+[hidden]{display:none!important}@media(max-width:770px){.grid{display:block}main,nav{padding-left:16px;padding-right:16px}section{padding:17px}nav span{font-size:11px}}
+
+body{background:#edf1f4;color:#142d40}header{background:#102638}
+nav,main{max-width:1260px}main{padding-top:25px}nav{height:auto;min-height:72px}
+nav button{background:transparent;color:#bed0df;border-radius:6px;padding:10px 15px}
+nav button.active{background:#264254;color:#6af0ce}
+nav b{letter-spacing:-.7px}nav i{margin-left:4px}section{border-radius:11px;padding:22px}
+h1{font-size:31px;letter-spacing:-1px}h2{font-size:18px}
+#metrics,#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:17px 0 23px}
+#metrics article{background:white;border:1px solid #dce5eb;border-radius:9px;padding:15px 19px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+article strong{font:600 29px Consolas,monospace}article span{font-size:14px;color:#516679}
+#metrics article:first-child{background:#173449;color:white;border:0}article:first-child span{color:#c4dfec}
+article:nth-child(2) strong{color:#08745f}article:last-child strong{color:#b36213}
+#cards{grid-template-columns:repeat(3,1fr)}#cards section{margin:0;display:flex;flex-direction:column;gap:11px;border-top:3px solid #128673}
+#cards section.maintenance{border-color:#d79126}#cards h2{margin:0;min-height:52px}
+#cards button{margin-top:auto}#cards b{font:700 19px Consolas,monospace}
+.tag{padding:4px 10px;background:#dbf5e9;color:#12654e;border-radius:5px;font:600 13px "Segoe UI"}
+.amber{background:#fff0d6;color:#985210}.neutral{background:#e8eef4;color:#425870}
+#journal select,#journal input,#scope{width:auto;max-width:100%;font:14px "Segoe UI";background:white;border:1px solid #c9d5e0;border-radius:7px;padding:10px 13px}
+#entries summary{display:grid;align-items:center;grid-template-columns:145px 95px 1fr 160px;gap:14px;padding:7px 0}
+#entries summary:hover{color:#09715f}#entries details{padding:12px 0}
+#entries summary span:last-child{text-align:center}#entries summary:before{display:none}
+#entries pre{max-height:430px;overflow:auto}#entries{margin-top:20px}
+a.pdf{background:#096c60;color:white}#links{margin:15px 0}#sample{background:#f2f6fa}
+#go{background:#006c5f;padding:14px 23px}#guide{border-left:1px dashed #cdd8e1;margin-left:15px;padding:0}
+#guide b{margin-left:-15px;flex-shrink:0}#guide div{margin:21px 0}
+#notice{color:#8e4a13;margin:0}#cards .note{font-size:14px;color:#664719}
+@media(max-width:900px){#metrics,#cards{grid-template-columns:repeat(2,1fr)}nav{padding-block:14px}nav div{order:3;width:100%}#entries summary{grid-template-columns:1fr 1fr}#entries summary span{grid-column:1/-1}}
+@media(max-width:570px){#cards{grid-template-columns:1fr}nav button{padding:9px 7px;font-size:13px}#metrics article{padding:10px;display:grid}article strong{font-size:24px}#metrics{gap:7px}article span{font-size:12px}#cards h2{min-height:0}}
+</style>
+<header><nav><b><i></i>ПромТех</b><div id="tabs"><button class="active" data-page="work">Рабочее место</button>
+<button data-page="equipment">Оборудование</button><button data-page="journal">Журнал</button></div><span>Учебный контур</span></nav></header>
+<main>
+<div class="row"><h1 id="title">Помощник смены</h1><select id="scope" aria-label="Источник статистики и журнала"><option value="live">Мои обращения · всё время</option><option value="demo">Демонстрационные прогоны</option></select></div>
+<p id="notice"></p><div id="metrics"></div>
+<div id="equipment" hidden><div class="row"><h2>Оперативный реестр</h2><small id="updated"></small></div><div id="cards"></div></div>
+<section id="journal" hidden><div class="row"><input id="query" type="search" aria-label="Поиск по обращениям" placeholder="Код, номер или текст…">
+<select id="filter" aria-label="Результат обращения"><option value="">Все результаты</option><option>Создана заявка</option><option>Без заявки</option><option>Отклонено</option><option>Требует сверки</option></select></div><div id="entries"></div></section>
+<div id="work">
+<div class="grid"><div>
+<section><h2>Обращение мастера</h2>
+<select id="sample" aria-label="Пример обращения"></select>
+<textarea id="task" maxlength="1500" aria-label="Текст обращения" placeholder="Укажите код оборудования и опишите задачу"></textarea>
+<div class="row"><small>Запись только с вашего согласия</small><button id="go">Начать проверку →</button></div></section>
+<section id="approval" hidden><h2>Подтвердите заявку</h2><pre id="draft"></pre>
+<button id="yes">Создать заявку</button> <button class="alt" id="no">Отклонить</button></section>
+<section id="result" hidden><h2>Итог проверки</h2><div id="answer"></div><div id="links"></div><small id="path"></small></section>
+<section id="sources" hidden><h2>Факты и источники</h2><div id="warning" hidden></div><div id="facts"></div></section>
+</div><section><div class="row"><strong>Ход работы</strong><span id="flag">Ожидание</span></div>
+<div id="progress"><div id="bar"></div></div><small id="stats">Лимит — 8 шагов модели</small>
+<div id="guide"><div><b>1</b>Проверка обращения и кода</div><div><b>2</b>Сбор фактов из учёта и документов</div><div><b>3</b>Решение по заявке</div><div><b>4</b>Сохранение пакета файлов</div></div>
+<div id="events"></div></section></div></div></main>
+<script>
+const $=id=>document.getElementById(id);
+let url, examples, busy=false;
+const names=['Осмотр насоса НМ-205','Срок ремонта без заявки','Не указан код','Неизвестный код','Кадровый вопрос','Управление установкой','Сверка статусов НМ-205','Диагностика КМ-101'];
+async function api(path,body){
+ const res=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+ const data=await res.json(); if(!res.ok)throw Error(data.error||'Проверьте состояние обращения');return data
+}
+function fail(e){$('flag').textContent='Ошибка';$('stats').textContent=e.message;lock(false)}
+api('/examples').then(data=>{examples=data;Object.keys(data).forEach((k,i)=>$('sample').add(new Option(k+' · '+names[i],k)));$('task').value=data.A}).catch(fail)
+$('sample').onchange=()=>{$('task').value=examples[$('sample').value]}
+function lock(b){busy=b;for(const k of ['task','sample','go'])$(k).disabled=b}
+function item(parent,label,body){
+ const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('pre');
+ s.textContent=label;p.textContent=body;d.append(s,p);$(parent).append(d)
+}
+async function refresh(){
+ try{
+ const r=await api(url);
+ $('guide').hidden=true;$('flag').textContent=r.done?'Завершено':r.draft?'Нужно решение':'Проверка…';
+ $('stats').textContent='Шаги модели: '+r.steps+' / 8   ·   Токены: '+r.tokens;
+ $('bar').style.width=(r.done?100:r.steps*12.5)+'%';
+ for(const e of r.events.slice($('events').childElementCount))item('events',e.name+(e.tool?' · '+e.tool:''),JSON.stringify(e,null,2))
+ $('sources').hidden=!r.facts.length;
+ for(const f of r.facts.slice($('facts').childElementCount))item('facts',f.split('\n')[0],f);
+ const warning=r.events.find(e=>e.result?.conflict_with_docs);
+ $('warning').hidden=!warning;if(warning)$('warning').textContent=warning.result.conflict_with_docs+' Уточните статус у ответственного.';
+ $('approval').hidden=!r.draft;
+ if(r.draft){const d=r.draft;$('draft').textContent=[d.code,d.problem,'Приоритет: '+d.priority,'Основание: '+d.reason].join('\n');return}
+ if(!r.done){setTimeout(refresh,600);return}
+ lock(false);$('result').hidden=false;$('answer').textContent=r.answer;$('path').textContent='outbox'+url+'/';
+ $('scope').value='live';downloads($('links'),url);loadOverview()
+ }catch(e){fail(e)}
+}
+$('go').onclick=async()=>{
+ if(busy||!$('task').value.trim())return;
+ lock(true);for(const id of ['events','facts','links'])$(id).replaceChildren();
+ for(const id of ['approval','result','sources'])$(id).hidden=true;
+ try{url='/runs/'+(await api('/runs',{task:$('task').value})).id;refresh()}catch(e){fail(e)}
+}
+async function decide(accepted){$('approval').hidden=true;try{await api(url,{accepted});refresh()}catch(e){fail(e)}}
+$('yes').onclick=()=>decide(true);$('no').onclick=()=>decide(false);
+
+let overview;
+function el(tag,text,cls=''){
+ const e=document.createElement(tag);e.className=cls;e.textContent=text;return e
+}
+function downloads(box,base){
+ for(const [file,title] of Object.entries({'shift_note.pdf':'↓ Сменный лист PDF','shift_note.md':'Лист MD','ticket.json':'Решение JSON','trace.json':'Трасса JSON'})){
+  const a=el('a',title,file.endsWith('pdf')?'pdf':'');a.href=base+'/'+file;box.append(a)
+ }
+}
+function page(id){
+ for(const b of $('tabs').children){const on=b.dataset.page===id;b.classList.toggle('active',on);$(b.dataset.page).hidden=!on}
+ $('title').textContent={work:'Помощник смены',journal:'Журнал обращений',equipment:'Оборудование'}[id];
+ $('scope').hidden=$('metrics').hidden=id==='equipment';
+ if(id==='work')$('scope').value='live';
+ loadOverview()
+}
+for(const b of $('tabs').children)b.onclick=()=>page(b.dataset.page)
+function cards(){
+ $('updated').textContent='Снимок учёта от '+overview.updated_at.split('-').reverse().join('.');
+ $('cards').replaceChildren()
+ for(const r of overview.equipment){
+  const card=el('section','',r.status==='на ТО'?'maintenance':''),line=el('div','','row')
+  line.append(el('b',r.id),el('span',r.status,'tag '+(card.className?'amber':'')))
+  card.append(line,el('h2',r.name),el('small',r.location+' · Последнее ТО '+r.last_service.split('-').reverse().join('.')))
+  if(r.note)card.append(el('div',r.note))
+  if(r.conflict_with_docs)card.append(el('div',r.conflict_with_docs,'note'))
+  const btn=el('button',busy?'Проверка уже идёт':'Проверить статус →','alt')
+  btn.disabled=busy;btn.onclick=()=>{if(busy)return;page('work');$('sample').selectedIndex=-1;
+   $('task').value='Проверь текущий статус '+r.id+' и подготовь сменный лист без заявки.';$('task').focus()}
+  card.append(btn);$('cards').append(card)
+ }
+}
+function outcome(r){
+ if(r.ticket.status==='created')return 'Создана заявка'
+ if(r.ticket.status==='unknown')return 'Требует сверки'
+ return r.rejected?'Отклонено':'Без заявки'
+}
+function render(){
+ if(!overview)return;
+ const rows=overview.rows.filter(r=>r.demo===($('scope').value==='demo'))
+ $('metrics').replaceChildren()
+ for(const [i,label] of ['Обращения','Заявки созданы','Без заявки','Отказ мастера'].entries()){
+  const a=el('article',''),n=i?rows.filter(r=>outcome(r)===$('filter').options[i].text).length:rows.length
+  a.append(el('span',label),el('strong',String(n).padStart(2,'0')));$('metrics').append(a)
+ }
+ const unresolved=rows.filter(r=>r.ticket.status==='unknown').length
+ $('notice').textContent=unresolved?'Требуют сверки в учёте: '+unresolved:''
+ const container=$('entries');container.replaceChildren()
+ for(const r of rows){
+  const label=outcome(r),id=r.ticket.id||'',base='/runs/'+r.key
+  if($('filter').value&&$('filter').value!==label)continue
+  if(![r.task,id,r.code].join(' ').toLowerCase().includes($('query').value.trim().toLowerCase()))continue
+  const d=el('details',''),summary=el('summary','')
+  summary.append(el('small',new Date(r.time).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})),el('b',r.code||'—'),el('span',r.task),el('span',label,'tag '+(label==='Создана заявка'?'':r.rejected?'amber':'neutral')))
+  const note=el('pre','Загрузка…')
+  d.append(summary,el('div',id||r.ticket.reason),note);downloads(d,base)
+  d.ontoggle=async()=>{if(d.open&&!note.dataset.loaded)try{
+   const res=await fetch(base+'/shift_note.md');if(!res.ok)throw Error()
+   note.textContent=await res.text();note.dataset.loaded='1'
+  }catch{note.textContent='Не удалось загрузить лист'}}
+  container.append(d)
+ }
+ if(!container.childElementCount)container.append(el('p',rows.length?'Совпадений нет. Измените фильтр или поисковую фразу.':'Здесь появятся завершённые обращения.'))
+}
+async function loadOverview(){
+ try{overview=await api('/overview');cards();render()}catch(e){$('notice').textContent='Не удалось открыть журнал. Обновите страницу.'}
+}
+$('scope').onchange=render;$('filter').onchange=render;$('query').oninput=render;loadOverview()
+</script></html>
