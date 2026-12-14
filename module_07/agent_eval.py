@@ -15,9 +15,6 @@ data/scenarios.json: штатный, неполные данные, неверн
 прогон должен быть повторяемым и не зависеть от того, кто сидит за клавиатурой.
 Сам факт запроса подтверждения при этом попадает в трассу.
 
-ТВОЯ РАБОТА — TODO 1-2: прогон одного сценария и сборка markdown-таблицы.
-Каркас, автоподтверждение и запись файла уже готовы.
-
 Запуск (из папки module_07):
     python agent_eval.py
 """
@@ -44,46 +41,46 @@ def short(text: str, limit: int = 120) -> str:
 
 
 def run_scenario(scenario: dict, llm) -> dict:
-    """Прогоняет один сценарий и собирает строку будущей таблицы.
-
-    TODO 1. Шаги:
-      * вызови run_agent(scenario["task"], llm=llm, confirm=auto_confirm) —
-        он вернёт (answer, stats);
-      * собери и верни словарь строки таблицы:
-        {"id": scenario["id"], "name": scenario["name"],
-         "expected": scenario["expected"],
-         "steps": stats["steps"],
-         "tools": ", ".join(stats["tools"]) or "—",
-         "confirmations": stats["confirmations"],
-         "tokens": stats["tokens"],
-         "stop": stats["stop"],
-         "answer": answer}
-    Печать заголовка сценария уже сделана.
-    """
+    """Собирает показатели и полный ответ для одного сценария."""
     print("\n" + "#" * 70)
     print(f"# Сценарий {scenario['id']}: {scenario['name']}")
     print("#" * 70)
-    raise NotImplementedError("TODO 1: вызов run_agent и словарь строки таблицы")
+    answer, stats = run_agent(scenario["task"], llm=llm, confirm=auto_confirm)
+    return {
+        "id": scenario["id"],
+        "name": scenario["name"],
+        "expected": scenario["expected"],
+        "steps": stats["steps"],
+        "tools": ", ".join(stats["tools"]) or "—",
+        "confirmations": stats["confirmations"],
+        "tokens": stats["tokens"],
+        "stop": stats["stop"],
+        "answer": answer,
+    }
 
 
 def to_markdown(rows: list) -> str:
-    """Собирает RESULTS.md: таблица прогона + полные ответы агента.
-
-    TODO 2. Собери список строк lines и верни "\\n".join(lines):
-      * заголовок:  "# Модуль 7. Результаты прогона контрольных сценариев";
-      * шапка таблицы (одной строкой каждая):
+    """Формирует отчёт для ручной проверки поведения агента."""
+    lines = [
+        "# Модуль 7. Результаты прогона контрольных сценариев", "",
         "| № | Сценарий | Шагов | Инструменты | Подтверждений | Токенов "
-        "| Остановка | Ответ агента (кратко) | Соответствует? |"
-        и строка-разделитель "|---|---|---|---|---|---|---|---|---|";
-      * по строке на каждый r из rows — значения r["id"], r["name"],
-        r["steps"], r["tools"], r["confirmations"], r["tokens"], r["stop"],
-        short(r["answer"]) и знак "?" в последней колонке;
-      * после таблицы — напоминание заполнить колонку «Соответствует?»;
-      * затем раздел "## Ожидания и полные ответы": на каждый r — заголовок
-        "### Сценарий {id}. {name}", строка "**Ожидание:** {expected}"
-        и строка "**Ответ агента:** {answer}".
-    """
-    raise NotImplementedError("TODO 2: сборка markdown-таблицы результатов")
+        "| Остановка | Ответ агента (кратко) | Соответствует? |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in rows:
+        lines.append(
+            f"| {r['id']} | {short(r['name'])} | {r['steps']} | {r['tools']} | "
+            f"{r['confirmations']} | {r['tokens']} | {r['stop']} | {short(r['answer'])} | ? |"
+        )
+    lines.extend(["", "Заполните колонку «Соответствует?» после проверки трасс.",
+                  "", "## Ожидания и полные ответы", ""])
+    for r in rows:
+        lines.extend([
+            f"### Сценарий {r['id']}. {r['name']}", "",
+            f"**Ожидание:** {r['expected']}", "",
+            f"**Ответ агента:** {r['answer']}", "",
+        ])
+    return "\n".join(lines)
 
 
 def main():
